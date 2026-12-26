@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo-app</title>
+    <style>
+        .todo{
+            width: 50%;
+            border: 1px solid black;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px auto;
+                
+            
+        }
+        li{
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        h3{
+            text-align: center;
+            margin-top: 30px;
+            font-size: 25px;
+        }
+        h4{
+            text-align: center;
+            margin-top: 30px;
+            font-size: 24px;
+
+        }
+        .task{
+            text-align: center;
+            color: dimgrey;
+            font-size: 15px;
+            
+        }
+        form{
+            width: 90%;
+            padding: 5px 3px;
+            margin: 5px auto;
+        } 
+        
+        .fod{
+            display: flex;
+            justify-content: center;
+        }
+        
+        input{ 
+            border: none;
+            border-bottom: solid 1px black;
+            
+        }
+        .delbtn{
+            border: none;
+            font-size: 20px;
+            border-radius: 3px;
+            color: rgb(220, 17, 17);
+            padding: 2px 10px;
+            margin-left: 90px;
+            display: flex;
+            justify-content: start;
+            
+            
+        }
+        .subtn{
+            background-color: green;
+            color: white;
+            margin-left: 7px;
+            border-radius: 5px;
+            padding: 5px 10px;
+            border: none;
+
+        }
+
+        @media(max-width:746px){
+            .todo{
+                width: 80%;
+            }
+        }
+
+
+    </style>
+</head>
+<body>
+    <h3>
+       YOUR TO-DO LIST
+    </h3>
+    <p class="task" >Organise your daily task</p>
+
+    <div class="todo">
+        <div class="fod">
+        <form action="" id="todo-form">
+            <input type="text" id="todo-input" value="" placeholder="Enter your todo...">
+            <button class="subtn" type="submit">Add</button>
+        </form>
+        </div>
+
+            <h4>My Tasks</h4>
+        <ul class="todo-list" id="todo-list"></ul>
+        <p id="err"></p>
+    </div>
+
+    <script>
+        const todoForm = document.getElementById('todo-form');
+        const todoVal = document.getElementById('todo-input');
+        const list = document.getElementById('todo-list');
+        const err =  document.getElementById('err');
+
+        //this function uses the inbuilt fetch method in js to send an http
+        //  request to the server to get the contents of todo
+        async function loadTodo() {
+            const response = await fetch('/todos');
+            const data = await response.json();
+            console.log(data);
+            
+
+            data.forEach(renderTodo)
+         }
+
+        const renderTodo = (todo) => {
+                const lis = document.createElement('li');
+
+                lis.innerHTML = `
+                <span>${todo.task}</span>
+                <button class="delbtn" onClick = handleDelete(${todo.id})>🗑</button>
+                `;
+
+                list.appendChild(lis);
+            };
+
+            //this function is activated only when the client hits the submit button
+            //it creates the new todo in the server
+        todoForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const response = fetch('/create-todo', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({task: todoVal.value})
+            });
+
+            if (response.ok) {
+                const newTodo = await response.json();
+                todoVal.value = '';
+            }
+            renderTodo(newTodo)
+        })
+
+        async function handleDelete(id) {
+            const response = await  fetch(`/delete/${id}`, {
+                method: 'DELETE'
+            })
+
+            const data = await response.json();
+
+            if (response.ok && data.ok) {
+                err.innerHTML =  data.message;
+            }
+            //loadTodo();
+        }
+
+        loadTodo();
+    </script>
+
+
+</body>
+</html>
